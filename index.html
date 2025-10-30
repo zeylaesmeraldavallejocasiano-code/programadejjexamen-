@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>#x Selfies que dan vida</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f2f2f2;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #d32f2f;
+      color: white;
+      padding: 15px;
+    }
+
+    .container {
+      margin: 20px auto;
+      width: 90%;
+      max-width: 400px;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+
+    video, canvas, img {
+      width: 100%;
+      border-radius: 12px;
+    }
+
+    button, select, input {
+      margin-top: 10px;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button {
+      background-color: #d32f2f;
+      color: white;
+    }
+
+    button:hover {
+      background-color: #b71c1c;
+    }
+
+    #download {
+      background-color: #388e3c;
+    }
+
+    #donate {
+      background-color: #1565c0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>#x Selfies que dan vida</h1>
+  </header>
+
+  <div class="container">
+    <video id="video" autoplay playsinline></video>
+    <canvas id="canvas" style="display:none;"></canvas>
+    <img id="preview" style="display:none;">
+
+    <input type="file" id="fileInput" accept="image/*">
+
+    <select id="message">
+      <option>💪 Yo estoy con el #NorteDeVeracruz, ¿y tú?</option>
+      <option>🤝 Juntos estamos con el #NorteDeVeracruz, ¿y tú?</option>
+      <option>❤️ Unidos con el #NorteDeVeracruz, ¿y tú?</option>
+    </select>
+
+    <br>
+    <button id="takePhoto">Tomar foto</button>
+    <button id="addFrame">Agregar marco solidario</button>
+    <button id="download">Descargar</button>
+    <button id="donate" onclick="window.open('https://www.cruzrojamexicana.org.mx/', '_blank')">
+      Donar a Cruz Roja Mexicana
+    </button>
+  </div>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const preview = document.getElementById('preview');
+    const fileInput = document.getElementById('fileInput');
+    const messageSelect = document.getElementById('message');
+
+    // Activar cámara
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        video.srcObject = stream;
+      })
+      .catch(err => {
+        console.log("No se pudo acceder a la cámara: ", err);
+      });
+
+    // Tomar foto desde cámara
+    document.getElementById('takePhoto').addEventListener('click', () => {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0);
+      preview.src = canvas.toDataURL('image/png');
+      preview.style.display = 'block';
+    });
+
+    // Cargar imagen desde galería
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        preview.src = evt.target.result;
+        preview.style.display = 'block';
+      }
+      reader.readAsDataURL(file);
+    });
+
+    // Agregar marco solidario
+    document.getElementById('addFrame').addEventListener('click', () => {
+      const img = new Image();
+      img.src = preview.src;
+      img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height + 80;
+        ctx.fillStyle = '#d32f2f';
+        ctx.fillRect(0, img.height, canvas.width, 80);
+        ctx.drawImage(img, 0, 0);
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 28px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(messageSelect.value, canvas.width / 2, img.height + 50);
+        preview.src = canvas.toDataURL('image/png');
+      };
+    });
+
+    // Descargar imagen final
+    document.getElementById('download').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = 'selfie_solidaria.png';
+      link.href = preview.src;
+      link.click();
+    });
+  </script>
+</body>
+</html>
